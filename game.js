@@ -70,8 +70,17 @@ function svgFrame(view){
   return `<svg viewBox="0 0 1000 540" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Gothic Victorian parlor">${art}</svg>`;
 }
 
+function clueMarkers(view){
+  const markers={
+    0:[['CHARM','168','373'],['MOON','310','359'],['CANDLE','457','355'],['MAGNIFY','585','385'],['CLOCK','782','108']],
+    1:[['IRON KEY','885','243'],['RUNE TILES','484','229'],['SILVER BELL','620','229'],['SEALED LETTER','604','350']],
+    2:[['CLOCK 9 · 4','500','129'],['SECRET PANEL','801','278'],['FEATHER','358','385'],['IRON DOOR','950','303']]
+  };
+  return (markers[view]||[]).map(([label,x,y])=>`<g class="clue-marker" transform="translate(${x} ${y})" aria-label="${label} clue"><circle r="27"/><circle r="33"/><text y="3">✧</text></g>`).join('');
+}
+
 function render(){
-  document.getElementById('scene').innerHTML=svgFrame(view);
+  document.getElementById('scene').innerHTML=svgFrame(view).replace('</svg>','<g class="clue-markers">'+clueMarkers(view)+'</g></svg>');
   document.querySelectorAll('#scene .hotspot').forEach(el=>{el.addEventListener('click',onHotspot);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' ')onHotspot.call(el,e)})});
   document.querySelectorAll('#view-dots button').forEach((b,i)=>b.classList.toggle('active',i===view));
   document.getElementById('view-label').textContent=scenes[view].label;
