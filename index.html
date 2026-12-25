@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100d17">
+  <title>The Gloam &amp; Whisker — A Halloween Mystery</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IM+Fell+English:ital@0;1&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="The Gloam and Whisker home"><span class="brand-mark">✦</span><span>THE GLOAM <i>&amp;</i> WHISKER</span></a>
+      <div class="top-meta"><span class="night-mark">31 OCTOBER <b>·</b> 11:47 PM</span><button id="sound-toggle" class="icon-button" aria-label="Toggle sound" title="Sound on"><span id="sound-icon">♫</span></button><button id="hint-button" class="hint-button"><span>✧</span> HINT <b id="hint-count">1</b></button></div>
+    </header>
+
+    <section class="intro-row">
+      <div><p class="eyebrow"><span></span> A GOTHIC ESCAPE MYSTERY <span></span></p><h1>The <em>Gloam &amp; Whisker</em></h1><p class="subtitle">A manor sealed. Ten relics concealed. One midnight to escape.</p></div>
+      <div class="chapter-card"><span class="chapter-number">I</span><div><small>YOUR INVESTIGATION</small><strong id="progress-label">0 <i>/</i> 10 relics</strong></div><div class="progress-track"><span id="progress-fill"></span></div></div>
+    </section>
+
+    <section class="play-area" aria-label="Escape room">
+      <div class="scene-frame">
+        <div class="scene-topline"><span id="view-label">THE PARLOR</span><span class="scene-coordinates">ASHWICK MANOR <b>✦</b> EAST WING</span></div>
+        <div id="scene" class="scene" aria-label="Room illustration"></div>
+        <div class="scene-caption"><span class="caption-flourish">❧</span><span id="scene-caption">The fire is dying. Something watches from the dark.</span><span class="caption-flourish reverse">❧</span></div>
+        <button class="view-arrow arrow-left" id="prev-view" aria-label="Previous room view">‹</button><button class="view-arrow arrow-right" id="next-view" aria-label="Next room view">›</button>
+        <div class="view-dots" id="view-dots" aria-label="Room views"></div>
+      </div>
+      <aside class="journal">
+        <div class="journal-heading"><span>FIELD NOTES</span><span class="journal-star">✧</span></div>
+        <p id="journal-text">The storm has locked every door. Find what the cats are keeping, and let the old house tell its story.</p>
+        <div class="note-rule"></div>
+        <div class="objective"><span class="objective-icon">☾</span><div><small>CURRENT OBJECTIVE</small><strong id="objective-text">Search the parlor for useful relics.</strong></div></div>
+        <div class="cat-legend"><span class="cat-portrait">♧</span><div><small>HOUSEHOLD WITNESS</small><strong>The cats know the way.</strong><span>Watch where they look.</span></div></div>
+        <button class="journal-toggle" id="journal-toggle" aria-expanded="false"><span>YOUR CLUES</span><span>＋</span></button>
+        <div id="clue-list" class="clue-list" hidden><p>“At nine the moon is high; at four the raven flies.”</p><p>“A little silver music can part a shadow.”</p></div>
+      </aside>
+    </section>
+
+    <footer class="inventory-panel">
+      <div class="inventory-title"><span>YOUR POCKETS</span><small>SELECT TWO RELICS TO COMBINE</small></div>
+      <div id="inventory" class="inventory" aria-label="Inventory"><div class="empty-slot">The house has not yet yielded its secrets…</div></div>
+      <button id="combine-button" class="combine-button" disabled><span>✣</span> COMBINE</button>
+    </footer>
+    <div class="status-line"><span><i class="status-dot"></i> A candlelit mystery for curious minds</span><span>CLICK TO INSPECT <b>·</b> <kbd>←</kbd> <kbd>→</kbd> TO LOOK AROUND</span></div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="dialog-layer" class="dialog-layer" aria-live="polite"></div>
+  <script src="game.js"></script>
+</body>
+</html>
