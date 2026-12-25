@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#140c24">
+  <meta name="description" content="Hollow Harvest — a cozy 8-bit Halloween farming game. Grow spooky crops, raise coins for the festival, and save Spooky Hollow.">
+  <title>Hollow Harvest — An 8-bit Halloween Farming Game</title>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app" aria-label="Hollow Harvest game">
+    <canvas id="game" aria-label="Hollow Harvest farm scene"></canvas>
+    <div class="vignette" aria-hidden="true"></div>
+    <div class="scanlines" aria-hidden="true"></div>
+
+    <!-- HUD -->
+    <header id="hud" class="hud" aria-label="Game status">
+      <section class="panel day-panel">
+        <canvas class="px-icon" data-icon="moon" data-size="28" width="28" height="28" aria-hidden="true"></canvas>
+        <div class="day-text">
+          <div class="eyebrow">NIGHT <span id="day-num">1</span> <span class="dot">•</span> <span id="phase-label">DUSK</span></div>
+          <div class="clock" id="clock">6:00 PM</div>
+          <div class="bar night-bar"><i id="night-fill"></i></div>
+        </div>
+      </section>
+
+      <section class="panel fund-panel" aria-label="Festival fund">
+        <canvas class="px-icon" data-icon="pumpkin" data-size="26" width="26" height="26" aria-hidden="true"></canvas>
+        <div class="fund-text">
+          <div class="eyebrow">FESTIVAL FUND</div>
+          <div class="fund-row"><div class="bar fund-bar"><i id="fund-fill"></i></div><span id="fund-text">0 / 250</span></div>
+        </div>
+      </section>
+
+      <section class="panel stats-panel">
+        <div class="stat coin-stat">
+          <canvas class="px-icon" data-icon="coin" data-size="22" width="22" height="22" aria-hidden="true"></canvas>
+          <div><div class="eyebrow">COINS</div><div class="stat-num gold" id="coin-num">40</div></div>
+        </div>
+        <div class="stat energy-stat">
+          <canvas class="px-icon" data-icon="energy" data-size="20" width="20" height="20" aria-hidden="true"></canvas>
+          <div class="energy-wrap">
+            <div class="eyebrow">ENERGY <span id="energy-text">100/100</span></div>
+            <div class="bar energy-bar"><i id="energy-fill"></i></div>
+          </div>
+        </div>
+        <div class="hud-buttons">
+          <button id="btn-help" class="icon-btn" aria-label="How to play" title="How to play">?</button>
+          <button id="btn-sound" class="icon-btn" aria-label="Toggle sound" title="Toggle sound"><canvas class="px-icon" data-icon="sound-on" data-size="18" width="18" height="18"></canvas></button>
+        </div>
+      </section>
+    </header>
+
+    <aside id="guide" class="panel guide" aria-label="First night guide">
+      <div class="eyebrow guide-title">FIRST NIGHT</div>
+      <ul>
+        <li data-guide="till"><span class="check"></span><span>Till 3 plots</span><b id="guide-till">0/3</b></li>
+        <li data-guide="plant"><span class="check"></span><span>Plant 2 seeds</span><b id="guide-plant">0/2</b></li>
+        <li data-guide="water"><span class="check"></span><span>Water 2 crops</span><b id="guide-water">0/2</b></li>
+        <li data-guide="sleep"><span class="check"></span><span>Sleep at the cottage</span><b></b></li>
+      </ul>
+    </aside>
+
+    <div id="world-prompt" class="world-prompt" aria-hidden="true"></div>
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+    <!-- Bottom dock: selected tool description + hotbar -->
+    <div id="bottom-dock">
+      <div id="tool-tip" class="tool-tip"><strong id="tool-name">HOE</strong><span id="tool-desc">Till the soil</span></div>
+      <div id="hotbar" class="hotbar" role="toolbar" aria-label="Tools"></div>
+      <div class="keys-hint">WASD MOVE <span>•</span> E / SPACE USE <span>•</span> 1–5 TOOLS</div>
+    </div>
+
+    <!-- Touch controls -->
+    <div id="touch-controls" aria-label="Touch controls">
+      <div class="dpad">
+        <button class="dpad-btn up" data-move="up" aria-label="Move up"><i></i></button>
+        <button class="dpad-btn left" data-move="left" aria-label="Move left"><i></i></button>
+        <button class="dpad-btn right" data-move="right" aria-label="Move right"><i></i></button>
+        <button class="dpad-btn down" data-move="down" aria-label="Move down"><i></i></button>
+        <div class="dpad-hub" aria-hidden="true"></div>
+      </div>
+      <button id="btn-touch-action" class="touch-action" aria-label="Use selected tool">A<small>USE</small></button>
+    </div>
+
+    <!-- Title screen -->
+    <section id="title-screen" class="overlay title-screen" aria-label="Title screen">
+      <div class="title-inner">
+        <div class="kicker"><span></span> SPOOKY HOLLOW PRESENTS <span></span></div>
+        <div class="logo-row">
+          <canvas class="title-pumpkin left" data-icon="pumpkin" data-size="64" width="64" height="64" aria-hidden="true"></canvas>
+          <h1 class="logo" aria-label="Hollow Harvest">
+            <span class="logo-top">HOLLOW</span>
+            <span class="logo-bottom">HARVEST</span>
+          </h1>
+          <canvas class="title-pumpkin right" data-icon="pumpkin" data-size="64" width="64" height="64" aria-hidden="true"></canvas>
+        </div>
+        <p class="tagline">A LITTLE FARM. A LOT OF HALLOWEEN.</p>
+        <div class="title-buttons">
+          <button id="btn-start" class="btn btn-primary btn-big">START</button>
+          <button id="btn-continue" class="btn btn-ghost hidden">CONTINUE</button>
+        </div>
+        <div class="title-secondary">
+          <button id="btn-title-howto" class="btn btn-small btn-ghost">HOW TO PLAY</button>
+          <button id="btn-title-sound" class="btn btn-small btn-ghost">SOUND: ON</button>
+        </div>
+        <p class="title-foot">An 8-bit Halloween farming tale <span>•</span> Grow eerie crops. Light the jack-o'-lanterns.</p>
+      </div>
+    </section>
+
+    <!-- How to play -->
+    <div id="modal-help" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+      <div class="sheet">
+        <button class="close-btn" data-close="modal-help" aria-label="Close">×</button>
+        <div class="sheet-kicker">FIELD NOTES</div>
+        <h2 id="help-title">HOW TO FARM THE HOLLOW</h2>
+        <div class="help-grid">
+          <div class="help-step"><span class="step-n">1</span><div><b>TILL</b><p>Select the <em>Hoe</em> <kbd>1</kbd>, stand next to the dark field and use it on bare soil.</p></div></div>
+          <div class="help-step"><span class="step-n">2</span><div><b>PLANT</b><p>Pick a seed pouch <kbd>3</kbd>–<kbd>5</kbd> and use it on tilled soil. You start with pumpkin &amp; candy corn seeds.</p></div></div>
+          <div class="help-step"><span class="step-n">3</span><div><b>WATER</b><p>Select the <em>Watering Can</em> <kbd>2</kbd> and water each crop. Only watered crops grow overnight!</p></div></div>
+          <div class="help-step"><span class="step-n">4</span><div><b>SLEEP &amp; SELL</b><p>Use the cottage door to sleep. Mature crops are auto-sold when harvested — then visit Madame Morrow's stall for more seeds and charms.</p></div></div>
+        </div>
+        <div class="help-goal">
+          <canvas class="px-icon" data-icon="pumpkin" data-size="24" width="24" height="24" aria-hidden="true"></canvas>
+          <p><b>YOUR QUEST:</b> Raise <b class="gold">250 coins</b> for the Hollow's Halloween festival. There is no deadline — just a town full of monsters counting on you.</p>
+        </div>
+        <div class="controls-table">
+          <div><span class="keycap">W A S D</span><span class="keycap">ARROWS</span><small>Move</small></div>
+          <div><span class="keycap">E</span><span class="keycap">SPACE</span><small>Use tool / interact</small></div>
+          <div><span class="keycap">1</span>–<span class="keycap">5</span><small>Choose tool</small></div>
+          <div><span class="keycap">MOUSE / TOUCH</span><small>Tap hotbar, D-pad &amp; A</small></div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-primary" data-close="modal-help">GOT IT</button>
+          <button id="btn-back-title" class="btn btn-ghost btn-small">BACK TO TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Shop -->
+    <div id="modal-shop" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="shop-title">
+      <div class="sheet sheet-shop">
+        <button class="close-btn" data-close="modal-shop" aria-label="Close">×</button>
+        <div class="sheet-kicker">MADAME MORROW'S ODDITIES</div>
+        <div class="shop-head">
+          <h2 id="shop-title">SEEDS &amp; CHARMS</h2>
+          <div class="shop-wallet"><canvas class="px-icon" data-icon="coin" data-size="20" width="20" height="20"></canvas><span id="shop-coins">40</span></div>
+        </div>
+        <p class="sheet-sub">“Fresh seeds, cursed canes, no refunds. What'll it be, little farmer?”</p>
+        <h3 class="section-title">SEEDS</h3>
+        <div id="shop-seeds" class="shop-grid"></div>
+        <h3 class="section-title">CHARMS <small>(one-time upgrades)</small></h3>
+        <div id="shop-charms" class="shop-grid charms"></div>
+        <div class="modal-actions"><button class="btn btn-primary" data-close="modal-shop">DONE TRADING</button></div>
+      </div>
+    </div>
+
+    <!-- Sleep confirm -->
+    <div id="modal-sleep" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="sleep-title">
+      <div class="sheet sheet-small">
+        <div class="sheet-kicker">THE COTTAGE</div>
+        <h2 id="sleep-title">TUCK IN UNTIL DUSK?</h2>
+        <p class="sheet-sub center">Watered crops will grow while you sleep. Unwatered crops will wait for you.</p>
+        <div class="sleep-art" aria-hidden="true">
+          <canvas class="px-icon" data-icon="moon" data-size="40" width="40" height="40"></canvas>
+          <span>Z z z . . .</span>
+        </div>
+        <div class="modal-actions">
+          <button id="btn-sleep-yes" class="btn btn-primary">SLEEP</button>
+          <button class="btn btn-ghost" data-close="modal-sleep">NOT YET</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Morning summary -->
+    <div id="modal-morning" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="morning-title">
+      <div class="sheet sheet-small">
+        <div class="sheet-kicker" id="morning-kicker">NIGHT 1 FADES</div>
+        <h2 id="morning-title">NIGHT 2 BEGINS</h2>
+        <div class="morning-report" id="morning-report"></div>
+        <div class="modal-actions"><button id="btn-begin-night" class="btn btn-primary">BEGIN THE NIGHT</button></div>
+      </div>
+    </div>
+
+    <!-- Victory -->
+    <div id="modal-victory" class="overlay modal hidden" role="dialog" aria-modal="true" aria-labelledby="victory-title">
+      <div class="sheet sheet-victory">
+        <div class="victory-rays" aria-hidden="true"></div>
+        <div class="sheet-kicker">THE JACK-O'-LANTERNS BLAZE</div>
+        <h2 id="victory-title">THE HOLLOW IS SAVED!</h2>
+        <div class="victory-pumpkins" aria-hidden="true">
+          <canvas class="px-icon" data-icon="pumpkin" data-size="44" width="44" height="44"></canvas>
+          <canvas class="px-icon" data-icon="pumpkin" data-size="60" width="60" height="60"></canvas>
+          <canvas class="px-icon" data-icon="pumpkin" data-size="44" width="44" height="44"></canvas>
+        </div>
+        <p class="victory-copy">Your harvest raised <b class="gold">250 coins</b> for the Halloween festival. Every lantern in Spooky Hollow burns bright tonight — and the monsters are already arguing over your ghost blooms.</p>
+        <div class="victory-stats" id="victory-stats"></div>
+        <div class="modal-actions">
+          <button id="btn-victory-continue" class="btn btn-primary">KEEP FARMING</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="fade" class="fade" aria-hidden="true"><span id="fade-text"></span></div>
+  </div>
+  <script type="module" src="js/game.js"></script>
+</body>
+</html>
